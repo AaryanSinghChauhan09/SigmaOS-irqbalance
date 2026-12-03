@@ -1,7 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SigmaOS-irqbalance - Interrupt Affinity Balancer component
 // irqbalance-style daemon distributing hardware interrupts across CPUs,
-// inspired by Arch's irqbalance package.
+// SigmaOS-native component's irqbalance package.
 
 use std::collections::HashMap;
 use std::fmt;
