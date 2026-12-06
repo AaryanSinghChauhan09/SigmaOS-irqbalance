@@ -3,6 +3,8 @@
 // irqbalance-style daemon distributing hardware interrupts across CPUs,
 // SigmaOS-native component's irqbalance package.
 
+pub mod procfs;
+
 use std::collections::HashMap;
 use std::fmt;
 
@@ -82,10 +84,12 @@ impl InterruptState {
         let mut cpu_loads = vec![0u64; self.num_cpus as usize];
 
         // Sort interrupts by rate descending (greedy: most active first)
-        let mut sorted: Vec<&Interrupt> = self.interrupts.iter()
+        let mut sorted: Vec<&Interrupt> = self
+            .interrupts
+            .iter()
             .filter(|i| i.balance && i.rate_per_sec > 0)
             .collect();
-        sorted.sort_by(|a, b| b.rate_per_sec.cmp(&a.rate_per_sec));
+        sorted.sort_by_key(|a| std::cmp::Reverse(a.rate_per_sec));
 
         for irq in sorted {
             // Find least-loaded eligible CPU
@@ -115,8 +119,8 @@ impl InterruptState {
     /// Compute load distribution
     pub fn load_distribution(&self, assignments: &[(u32, u32)]) -> Vec<u64> {
         let mut loads = vec![0u64; self.num_cpus as usize];
-        let irq_map: HashMap<u32, &Interrupt> = self.interrupts.iter()
-            .map(|i| (i.irq, i)).collect();
+        let irq_map: HashMap<u32, &Interrupt> =
+            self.interrupts.iter().map(|i| (i.irq, i)).collect();
         for (irq_num, cpu) in assignments {
             if let Some(irq) = irq_map.get(irq_num) {
                 loads[*cpu as usize] += irq.weight();
@@ -131,20 +135,22 @@ impl InterruptState {
         let loads = self.load_distribution(&assignments);
         let min = loads.iter().min().unwrap_or(&0);
         let max = loads.iter().max().unwrap_or(&0);
-        if *max == 0 { return false; }
+        if *max == 0 {
+            return false;
+        }
         let imbalance = (*max - *min) * 100 / *max;
         imbalance > threshold_percent
     }
 }
 
 /// Default IRQ types that should NOT be balanced (critical)
-const CRITICAL_DEVICES: &[&str] = &[
-    "timer", "rtc", "i8042", "keyboard", "mouse", "ps2",
-];
+const CRITICAL_DEVICES: &[&str] = &["timer", "rtc", "i8042", "keyboard", "mouse", "ps2"];
 
 /// Whether an IRQ should be balanced based on device
 pub fn should_balance(device: &str) -> bool {
-    !CRITICAL_DEVICES.iter().any(|d| device.to_lowercase().contains(d))
+    !CRITICAL_DEVICES
+        .iter()
+        .any(|d| device.to_lowercase().contains(d))
 }
 
 /// Default CPU affinity mask for a system with N CPUs
@@ -158,19 +164,25 @@ pub fn default_affinity(num_cpus: u32) -> u64 {
 
 /// Format IRQ info for display
 pub fn print_irq(irq: &Interrupt) -> String {
-    format!("{:>5} {:>20} {:>6} {:>10} {:>12}",
+    format!(
+        "{:>5} {:>20} {:>6} {:>10} {:>12}",
         irq.irq,
         irq.device,
         irq.irq_type.as_str(),
         irq.rate_per_sec,
-        irq.current_cpu.map(|c| format!("CPU{}", c)).unwrap_or_else(|| "-".into()))
+        irq.current_cpu
+            .map(|c| format!("CPU{}", c))
+            .unwrap_or_else(|| "-".into())
+    )
 }
 
 /// Format IRQ list for display
 pub fn print_irq_list(state: &InterruptState) -> String {
     let mut out = String::new();
-    out.push_str(&format!("{:>5} {:>20} {:>6} {:>10} {:>12}\n",
-        "IRQ", "Device", "Type", "Rate/s", "CPU"));
+    out.push_str(&format!(
+        "{:>5} {:>20} {:>6} {:>10} {:>12}\n",
+        "IRQ", "Device", "Type", "Rate/s", "CPU"
+    ));
     out.push_str("----- -------------------- ------ ---------- ------------\n");
     for irq in &state.interrupts {
         out.push_str(&print_irq(irq));
@@ -229,11 +241,51 @@ mod tests {
         let state = InterruptState {
             num_cpus: 4,
             interrupts: vec![
-                Interrupt { irq: 24, device: "eth0".into(), irq_type: IrqType::Msi, rate_per_sec: 50000, affinity_mask: 0b1111, current_cpu: None, balance: true },
-                Interrupt { irq: 25, device: "eth1".into(), irq_type: IrqType::Msi, rate_per_sec: 40000, affinity_mask: 0b1111, current_cpu: None, balance: true },
-                Interrupt { irq: 26, device: "nvme0".into(), irq_type: IrqType::MsiX, rate_per_sec: 30000, affinity_mask: 0b1111, current_cpu: None, balance: true },
-                Interrupt { irq: 27, device: "xhci".into(), irq_type: IrqType::Msi, rate_per_sec: 20000, affinity_mask: 0b1111, current_cpu: None, balance: true },
-                Interrupt { irq: 28, device: "ahci".into(), irq_type: IrqType::Msi, rate_per_sec: 10000, affinity_mask: 0b1111, current_cpu: None, balance: true },
+                Interrupt {
+                    irq: 24,
+                    device: "eth0".into(),
+                    irq_type: IrqType::Msi,
+                    rate_per_sec: 50000,
+                    affinity_mask: 0b1111,
+                    current_cpu: None,
+                    balance: true,
+                },
+                Interrupt {
+                    irq: 25,
+                    device: "eth1".into(),
+                    irq_type: IrqType::Msi,
+                    rate_per_sec: 40000,
+                    affinity_mask: 0b1111,
+                    current_cpu: None,
+                    balance: true,
+                },
+                Interrupt {
+                    irq: 26,
+                    device: "nvme0".into(),
+                    irq_type: IrqType::MsiX,
+                    rate_per_sec: 30000,
+                    affinity_mask: 0b1111,
+                    current_cpu: None,
+                    balance: true,
+                },
+                Interrupt {
+                    irq: 27,
+                    device: "xhci".into(),
+                    irq_type: IrqType::Msi,
+                    rate_per_sec: 20000,
+                    affinity_mask: 0b1111,
+                    current_cpu: None,
+                    balance: true,
+                },
+                Interrupt {
+                    irq: 28,
+                    device: "ahci".into(),
+                    irq_type: IrqType::Msi,
+                    rate_per_sec: 10000,
+                    affinity_mask: 0b1111,
+                    current_cpu: None,
+                    balance: true,
+                },
             ],
         };
         let assignments = state.balance();
@@ -247,9 +299,15 @@ mod tests {
     fn test_respects_affinity() {
         let state = InterruptState {
             num_cpus: 4,
-            interrupts: vec![
-                Interrupt { irq: 24, device: "eth0".into(), irq_type: IrqType::Msi, rate_per_sec: 1000, affinity_mask: 0b0011, current_cpu: None, balance: true },
-            ],
+            interrupts: vec![Interrupt {
+                irq: 24,
+                device: "eth0".into(),
+                irq_type: IrqType::Msi,
+                rate_per_sec: 1000,
+                affinity_mask: 0b0011,
+                current_cpu: None,
+                balance: true,
+            }],
         };
         let assignments = state.balance();
         let cpu = assignments[0].1;
@@ -260,9 +318,15 @@ mod tests {
     fn test_needs_rebalance() {
         let state = InterruptState {
             num_cpus: 4,
-            interrupts: vec![
-                Interrupt { irq: 24, device: "eth0".into(), irq_type: IrqType::Msi, rate_per_sec: 100000, affinity_mask: 0b0001, current_cpu: None, balance: true },
-            ],
+            interrupts: vec![Interrupt {
+                irq: 24,
+                device: "eth0".into(),
+                irq_type: IrqType::Msi,
+                rate_per_sec: 100000,
+                affinity_mask: 0b0001,
+                current_cpu: None,
+                balance: true,
+            }],
         };
         // All load on CPU0 — should need rebalance
         assert!(state.needs_rebalance(10));
@@ -270,7 +334,15 @@ mod tests {
 
     #[test]
     fn test_weight() {
-        let irq = Interrupt { irq: 24, device: "eth0".into(), irq_type: IrqType::Msi, rate_per_sec: 50000, affinity_mask: 0b1111, current_cpu: None, balance: true };
+        let irq = Interrupt {
+            irq: 24,
+            device: "eth0".into(),
+            irq_type: IrqType::Msi,
+            rate_per_sec: 50000,
+            affinity_mask: 0b1111,
+            current_cpu: None,
+            balance: true,
+        };
         assert_eq!(irq.weight(), 50000);
     }
 
@@ -278,9 +350,15 @@ mod tests {
     fn test_print_list() {
         let state = InterruptState {
             num_cpus: 2,
-            interrupts: vec![
-                Interrupt { irq: 24, device: "eth0".into(), irq_type: IrqType::Msi, rate_per_sec: 50000, affinity_mask: 0b11, current_cpu: Some(0), balance: true },
-            ],
+            interrupts: vec![Interrupt {
+                irq: 24,
+                device: "eth0".into(),
+                irq_type: IrqType::Msi,
+                rate_per_sec: 50000,
+                affinity_mask: 0b11,
+                current_cpu: Some(0),
+                balance: true,
+            }],
         };
         let out = print_irq_list(&state);
         assert!(out.contains("eth0"));
