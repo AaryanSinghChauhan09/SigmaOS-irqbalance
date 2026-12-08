@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SigmaOS-irqbalance - Interrupt Affinity Balancer component
 // irqbalance-style daemon distributing hardware interrupts across CPUs,

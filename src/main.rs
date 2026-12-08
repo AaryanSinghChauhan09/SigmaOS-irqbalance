@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-irqbalance — IRQ balancing CLI over real `/proc` data.
 //!
 //! Commands:
