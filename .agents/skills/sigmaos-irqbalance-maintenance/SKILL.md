@@ -1,6 +1,6 @@
 ---
 name: sigmaos-irqbalance-maintenance
-description: Maintain SigmaOS-irqbalance (system): SigmaOS SigmaOS-irqbalance component
+description: "Maintain SigmaOS-irqbalance (system): SigmaOS SigmaOS-irqbalance component"
 ---
 
 # SigmaOS-irqbalance Maintenance & Parity Skill
