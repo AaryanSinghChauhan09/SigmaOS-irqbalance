@@ -1,6 +1,6 @@
 # SigmaOS-irqbalance
 
-SigmaOS SigmaOS-irqbalance component
+SigmaOS-irqbalance — IRQ balancing CLI over real `/proc` data.
 
 ## Overview
 
