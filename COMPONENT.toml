@@ -3,7 +3,7 @@ name = "SigmaOS-irqbalance"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "SigmaOS SigmaOS-irqbalance component"
+description = "SigmaOS-irqbalance — IRQ balancing CLI over real `/proc` data"
 upstream = []
 
 [contract]
