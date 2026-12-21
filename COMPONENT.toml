@@ -7,7 +7,7 @@ description = "SigmaOS-irqbalance — IRQ balancing CLI over real `/proc` data"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["irqbalance", "sigmaos-irqbalance"]
 depends_on = []
 
 [maturity]
