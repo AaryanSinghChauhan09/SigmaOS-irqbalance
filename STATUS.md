@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS SigmaOS-irqbalance component
+- **Description:** SigmaOS-irqbalance — IRQ balancing CLI over real `/proc` data
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-irqbalance` · Version `0.1.0` · Kind `component` · Category `Components`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
