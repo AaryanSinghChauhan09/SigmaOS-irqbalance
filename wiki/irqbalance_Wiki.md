@@ -4,7 +4,7 @@ SigmaOS-irqbalance — IRQ balancing CLI over real `/proc` data
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `irqbalance`, `sigmaos-irqbalance`
 - **Maturity:** Implemented
 - **Language:** rust
 
