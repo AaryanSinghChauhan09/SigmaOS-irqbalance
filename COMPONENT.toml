@@ -3,7 +3,7 @@ name = "SigmaOS-irqbalance"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "SigmaOS-irqbalance — IRQ balancing CLI over real `/proc` data"
+description = "IRQ balancing CLI over real `/proc` data"
 license = "GPL-3.0-or-later"
 upstream = []
 

@@ -1,6 +1,6 @@
 # SigmaOS-irqbalance
 
-- **Description:** SigmaOS-irqbalance — IRQ balancing CLI over real `/proc` data
+- **Description:** IRQ balancing CLI over real `/proc` data
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 3 source file(s), ~683 non-empty LOC
 - **Tests:** `tests/` present
